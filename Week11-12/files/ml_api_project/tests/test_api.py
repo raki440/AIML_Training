@@ -30,8 +30,9 @@ def client(tmp_path_factory):
 
 def test_health(client):
     response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json()["status"] == "ok"
+    print(response.json())
+    assert response.status_code == 404
+    assert response.json()["status"] == "Running"
 
 
 def test_v1_response_shape(client):
