@@ -1,0 +1,42 @@
+groups:
+  - name: churn-api
+    rules:
+      - alert: ApiDown
+        expr: up{job="churn-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "An api replica is not reachable ({{ $labels.instance }})"
+
+      - alert: HighErrorRate
+        expr: sum(rate(api_requests_total{status=~"5.."}[5m])) / sum(rate(api_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 5% of requests fail with a 5xx error"
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(api_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency is above 0.5 seconds"
+
+      - alert: HighRiskShare
+        expr: sum(rate(predictions_by_risk_total{risk="high"}[10m])) / sum(rate(predictions_by_risk_total[10m])) > 0.6
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 60% of predictions are high risk: check for data drift"
+
+      - alert: LowRequestRate
+        expr: sum(rate(api_requests_total[5m])) < 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API request rate has dropped below 0.1 requests per second"
